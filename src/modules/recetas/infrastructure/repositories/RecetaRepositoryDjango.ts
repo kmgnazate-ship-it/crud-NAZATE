@@ -14,6 +14,25 @@ function mapearDesdeApi(item: any): Receta {
   };
 }
 
+function extraerMensajeError(err: any, status: number): string {
+  if (!err || typeof err !== "object") return `Error HTTP ${status}`;
+  if (typeof err.detail === "string") return err.detail;
+  if (typeof err.mensaje === "string") return err.mensaje;
+  if (typeof err.error === "string") return err.error;
+  if (err.errores && typeof err.errores === "object") {
+    return Object.entries(err.errores)
+      .map(([campo, msgs]) => `${campo}: ${Array.isArray(msgs) ? msgs.join(", ") : msgs}`)
+      .join("\n");
+  }
+  const claves = Object.keys(err);
+  if (claves.length > 0) {
+    return claves
+      .map((k) => `${k}: ${Array.isArray(err[k]) ? err[k].join(", ") : JSON.stringify(err[k])}`)
+      .join("\n");
+  }
+  return `El servidor rechazó la solicitud (HTTP ${status})`;
+}
+
 async function subirFotoSiExiste(recetaId: string, fotoLocalUri?: string): Promise<void> {
   if (!fotoLocalUri || fotoLocalUri.startsWith("http")) return;
 
@@ -34,7 +53,7 @@ async function subirFotoSiExiste(recetaId: string, fotoLocalUri?: string): Promi
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || err.foto?.[0] || "La receta se guardó, pero falló la subida de la foto");
+    throw new Error(extraerMensajeError(err, res.status));
   }
 }
 
@@ -63,10 +82,10 @@ export class RecetaRepositoryDjango implements RecetaRepository {
       method: "POST",
       body: JSON.stringify({
         id: receta.id,
-        nombre: receta.nombre,
-        ingredientes: receta.ingredientes,
-        categoria: receta.categoria,
-        tiempo: receta.tiempo,
+        nombre: receta.nombre.trim(),
+        ingredientes: receta.ingredientes.trim(),
+        categoria: receta.categoria.trim(),
+        tiempo: receta.tiempo.trim(),
         coordenada: receta.coordenada ?? { latitud: 0, longitud: 0 },
       }),
     });
@@ -74,7 +93,7 @@ export class RecetaRepositoryDjango implements RecetaRepository {
     if (res.status === 401) throw new Error("SESION_EXPIRADA");
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || JSON.stringify(err) || "Error al guardar la receta");
+      throw new Error(extraerMensajeError(err, res.status));
     }
 
     await subirFotoSiExiste(receta.id, receta.fotoLocalUri);
@@ -82,10 +101,10 @@ export class RecetaRepositoryDjango implements RecetaRepository {
 
   async actualizar(receta: Receta): Promise<void> {
     const payload: any = {
-      nombre: receta.nombre,
-      ingredientes: receta.ingredientes,
-      categoria: receta.categoria,
-      tiempo: receta.tiempo,
+      nombre: receta.nombre.trim(),
+      ingredientes: receta.ingredientes.trim(),
+      categoria: receta.categoria.trim(),
+      tiempo: receta.tiempo.trim(),
     };
     if (receta.coordenada) {
       payload.coordenada = receta.coordenada;
@@ -99,7 +118,7 @@ export class RecetaRepositoryDjango implements RecetaRepository {
     if (res.status === 401) throw new Error("SESION_EXPIRADA");
     if (!res.ok) {
       const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || "Error al actualizar la receta");
+      throw new Error(extraerMensajeError(err, res.status));
     }
 
     await subirFotoSiExiste(receta.id, receta.fotoLocalUri);
@@ -112,7 +131,8 @@ export class RecetaRepositoryDjango implements RecetaRepository {
 
     if (res.status === 401) throw new Error("SESION_EXPIRADA");
     if (!res.ok && res.status !== 204) {
-      throw new Error("No se pudo eliminar la receta");
+      const err = await res.json().catch(() => ({}));
+      throw new Error(extraerMensajeError(err, res.status));
     }
   }
 }

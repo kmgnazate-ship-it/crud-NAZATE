@@ -1,4 +1,4 @@
-﻿import os
+import os
 import socket
 import sys
 from datetime import timedelta
@@ -9,8 +9,10 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
 
+
 def leer_lista(nombre):
     return [valor.strip() for valor in os.getenv(nombre, "").split(",") if valor.strip()]
+
 
 def ip_red_local():
     with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as conexion:
@@ -20,12 +22,11 @@ def ip_red_local():
         except OSError:
             return "127.0.0.1"
 
+
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = os.getenv("DJANGO_DEBUG", "False") == "True"
-ALLOWED_HOSTS = leer_lista("DJANGO_ALLOWED_HOSTS")
-
-if DEBUG:
-    ALLOWED_HOSTS += [ip_red_local(), "10.0.2.2", "localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["*"]
+CSRF_TRUSTED_ORIGINS = ["https://*.trycloudflare.com", "https://*.onrender.com"]
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -46,6 +47,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -79,14 +81,16 @@ if EJECUTANDO_PRUEBAS:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}
     PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 else:
-    URL_BASE_DATOS = os.getenv("DATABASE_URL", "sqlite:///db.sqlite3")
-    es_postgres = URL_BASE_DATOS.startswith("postgres")
     DATABASES = {
-        "default": dj_database_url.parse(
-            URL_BASE_DATOS,
-            ssl_require=es_postgres,
-            conn_health_checks=True,
-        )
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": "postgres",
+            "USER": "postgres.hewpzwjgsrpztodcynmb",
+            "PASSWORD": r"v5u-%$ZEwYW@xK2",
+            "HOST": "aws-1-us-west-2.pooler.supabase.com",
+            "PORT": "6543",
+            "OPTIONS": {"sslmode": "require"},
+        }
     }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
@@ -104,11 +108,13 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 FOTO_MAX_BYTES = 2 * 1024 * 1024
 
 CORS_ALLOWED_ORIGINS = leer_lista("CORS_ALLOWED_ORIGINS")
+CORS_ALLOW_ALL_ORIGINS = True
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework_simplejwt.authentication.JWTAuthentication"],
@@ -130,7 +136,7 @@ SIMPLE_JWT = {
 }
 
 SPECTACULAR_SETTINGS = {
-    "TITLE": "API Proyecto CRUD - Recetas y Periféricos",
+    "TITLE": "API Proyecto CRUD - Recetas y PerifÃ©ricos",
     "DESCRIPTION": "Backend por capas con JWT, sincronización idempotente, subida de fotos y RLS.",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
