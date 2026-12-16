@@ -1,8 +1,10 @@
+﻿import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -47,93 +49,137 @@ export default function LoginScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.card}>
-        <Text style={styles.titulo}>Proyecto CRUD</Text>
-        <Text style={styles.subtitulo}>
-          {esRegistro ? "Crea tu cuenta para continuar" : "Inicia sesión para gestionar tus registros"}
-        </Text>
+        <View style={styles.banderaBar}>
+          <View style={[styles.franja, { flex: 2, backgroundColor: "#FFDD00" }]} />
+          <View style={[styles.franja, { flex: 1, backgroundColor: "#034EA2" }]} />
+          <View style={[styles.franja, { flex: 1, backgroundColor: "#ED1C24" }]} />
+        </View>
 
-        <Text style={styles.label}>Usuario</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Ej. kevin"
-          autoCapitalize="none"
-          value={username}
-          onChangeText={setUsername}
+        <Image
+          source={{
+            uri: "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80",
+          }}
+          style={styles.heroImg}
         />
 
-        {esRegistro && (
-          <>
-            <Text style={styles.label}>Correo electrónico</Text>
+        <View style={styles.inner}>
+          <Text style={styles.paisTag}>🇪🇨 RECETARIO TRADICIONAL</Text>
+          <Text style={styles.titulo}>Sabores del Ecuador</Text>
+          <Text style={styles.subtitulo}>
+            {esRegistro
+              ? "Crea tu cuenta para guardar tus recetas típicas"
+              : "Inicia sesión para gestionar tus recetas"}
+          </Text>
+
+          <Text style={styles.label}>Usuario</Text>
+          <View style={styles.inputBox}>
+            <Ionicons name="person-outline" size={18} color="#52796F" />
             <TextInput
               style={styles.input}
-              placeholder="Ej. kevin@correo.com"
+              placeholder="Ej. kevin"
               autoCapitalize="none"
-              keyboardType="email-address"
-              value={email}
-              onChangeText={setEmail}
+              value={username}
+              onChangeText={setUsername}
             />
-          </>
-        )}
+          </View>
 
-        <Text style={styles.label}>Contraseña</Text>
-        <TextInput
-          style={styles.input}
-          placeholder="Mínimo 8 caracteres"
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
-        />
-
-        <Pressable style={styles.boton} onPress={handleSubmit} disabled={cargando}>
-          {cargando ? (
-            <ActivityIndicator color="#FFF" />
-          ) : (
-            <Text style={styles.botonTexto}>
-              {esRegistro ? "Registrarme e ingresar" : "Iniciar Sesión"}
-            </Text>
+          {esRegistro && (
+            <>
+              <Text style={styles.label}>Correo electrónico</Text>
+              <View style={styles.inputBox}>
+                <Ionicons name="mail-outline" size={18} color="#52796F" />
+                <TextInput
+                  style={styles.input}
+                  placeholder="Ej. kevin@correo.com"
+                  autoCapitalize="none"
+                  keyboardType="email-address"
+                  value={email}
+                  onChangeText={setEmail}
+                />
+              </View>
+            </>
           )}
-        </Pressable>
 
-        <Pressable style={styles.linkBtn} onPress={() => setEsRegistro(!esRegistro)}>
-          <Text style={styles.linkTexto}>
-            {esRegistro
-              ? "¿Ya tienes cuenta? Inicia sesión aquí"
-              : "¿No tienes cuenta? Regístrate gratis"}
-          </Text>
-        </Pressable>
+          <Text style={styles.label}>Contraseña</Text>
+          <View style={styles.inputBox}>
+            <Ionicons name="lock-closed-outline" size={18} color="#52796F" />
+            <TextInput
+              style={styles.input}
+              placeholder="Mínimo 8 caracteres"
+              secureTextEntry
+              value={password}
+              onChangeText={setPassword}
+            />
+          </View>
+
+          <Pressable style={styles.boton} onPress={handleSubmit} disabled={cargando}>
+            {cargando ? (
+              <ActivityIndicator color="#FFF" />
+            ) : (
+              <Text style={styles.botonTexto}>
+                {esRegistro ? "Registrarme e ingresar" : "Iniciar Sesión"}
+              </Text>
+            )}
+          </Pressable>
+
+          <Pressable style={styles.linkBtn} onPress={() => setEsRegistro(!esRegistro)}>
+            <Text style={styles.linkTexto}>
+              {esRegistro
+                ? "¿Ya tienes cuenta? Inicia sesión aquí"
+                : "¿No tienes cuenta? Regístrate gratis"}
+            </Text>
+          </Pressable>
+        </View>
       </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, justifyContent: "center", padding: 20, backgroundColor: "#F6F8F7" },
+  container: { flexGrow: 1, justifyContent: "center", padding: 20, backgroundColor: "#FAF9F6" },
   card: {
     backgroundColor: "#FFF",
-    padding: 22,
-    borderRadius: 14,
+    borderRadius: 20,
+    overflow: "hidden",
     borderWidth: 1,
-    borderColor: "#E0E6E3",
+    borderColor: "#E5E2DC",
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 4,
   },
-  titulo: { fontSize: 24, fontWeight: "bold", color: "#1B4332", textAlign: "center" },
-  subtitulo: { fontSize: 14, color: "#52796F", textAlign: "center", marginBottom: 18, marginTop: 4 },
-  label: { fontWeight: "600", marginTop: 12, marginBottom: 4, color: "#1B4332" },
-  input: {
-    backgroundColor: "#F9FBF9",
+  banderaBar: { flexDirection: "row", height: 6, width: "100%" },
+  franja: { height: "100%" },
+  heroImg: { width: "100%", height: 130 },
+  inner: { padding: 22 },
+  paisTag: {
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1,
+    color: "#B58300",
+    textAlign: "center",
+  },
+  titulo: { fontSize: 25, fontWeight: "800", color: "#1B263B", textAlign: "center", marginTop: 2 },
+  subtitulo: { fontSize: 14, color: "#52796F", textAlign: "center", marginBottom: 14, marginTop: 4 },
+  label: { fontWeight: "700", marginTop: 12, marginBottom: 5, color: "#1B4332", fontSize: 13 },
+  inputBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FAF9F6",
     borderWidth: 1,
-    borderColor: "#CCD5AE",
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 15,
+    borderColor: "#D8E2DC",
+    borderRadius: 12,
+    paddingHorizontal: 12,
   },
+  input: { flex: 1, paddingVertical: 11, paddingLeft: 8, fontSize: 15, color: "#1B263B" },
   boton: {
     backgroundColor: "#2D6A4F",
     padding: 15,
-    borderRadius: 10,
+    borderRadius: 12,
     alignItems: "center",
     marginTop: 22,
   },
   botonTexto: { color: "#FFF", fontWeight: "bold", fontSize: 16 },
   linkBtn: { marginTop: 16, alignItems: "center" },
-  linkTexto: { color: "#2D6A4F", fontWeight: "600", fontSize: 14 },
+  linkTexto: { color: "#2D6A4F", fontWeight: "700", fontSize: 14 },
 });
