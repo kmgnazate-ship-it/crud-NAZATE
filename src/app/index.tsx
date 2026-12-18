@@ -1,4 +1,5 @@
-﻿import { Ionicons } from "@expo/vector-icons";
+import { esSesionExpirada } from "../core/api/apiClient";
+import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useCallback, useMemo, useState } from "react";
@@ -101,6 +102,7 @@ export default function InicioScreen() {
       const lista = await listarRecetas(repo);
       setRecetas(lista);
     } catch (e: any) {
+      if (esSesionExpirada(e)) return;
       Alert.alert("Error", e.message ?? "No se pudieron cargar las recetas");
     } finally {
       setCargando(false);
@@ -176,6 +178,7 @@ export default function InicioScreen() {
               await notificarLocal("Receta eliminada", `"${receta.nombre}" fue borrada.`);
               cargarDatos();
             } catch (e: any) {
+              if (esSesionExpirada(e)) return;
               Alert.alert("Error", e.message ?? "No se pudo borrar");
             }
           },

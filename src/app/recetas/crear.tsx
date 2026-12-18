@@ -1,3 +1,4 @@
+import { esSesionExpirada } from "../../core/api/apiClient";
 import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { router } from "expo-router";
@@ -95,6 +96,7 @@ export default function CrearRecetaScreen() {
       await notificarLocal("Receta guardada", `"${nombre.trim()}" se registró correctamente.`);
       router.back();
     } catch (e: any) {
+      if (esSesionExpirada(e)) return;
       Alert.alert("Error", e.message ?? "No se pudo guardar la receta");
     } finally {
       setGuardando(false);

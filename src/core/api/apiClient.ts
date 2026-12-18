@@ -1,8 +1,14 @@
 import * as SecureStore from "expo-secure-store";
+import { router } from "expo-router";
 import { Platform } from "react-native";
 
 export const API_BASE_URL =
   process.env.EXPO_PUBLIC_API_URL ?? "http://127.0.0.1:8000";
+
+export const SESION_EXPIRADA = "SESION_EXPIRADA";
+
+// Render gratis tarda hasta ~1 minuto en despertar
+const TIMEOUT_MS = 70000;
 
 const KEY_ACCESS = "proyecto_crud_access";
 const KEY_REFRESH = "proyecto_crud_refresh";
@@ -34,19 +40,17 @@ async function deleteItem(key: string) {
 export async function fetchConTimeout(
   url: string,
   opciones: RequestInit = {},
-  timeoutMs = 6000
+  timeoutMs = TIMEOUT_MS
 ): Promise<Response> {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
   try {
     return await fetch(url, { ...opciones, signal: controller.signal });
   } catch (err: any) {
-    if (err.name === "AbortError") {
-      throw new Error(
-        `El servidor (${API_BASE_URL}) no responde. Verifica que Django esté encendido en 0.0.0.0:8000.`
-      );
+    if (err?.name === "AbortError") {
+      throw new Error("El servidor est\u00e1 tardando en responder. Int\u00e9ntalo de nuevo en unos segundos.");
     }
-    throw new Error(`Sin conexión con ${API_BASE_URL}. Verifica que Django esté corriendo.`);
+    throw new Error("No hay conexi\u00f3n a internet. Revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo.");
   } finally {
     clearTimeout(id);
   }
@@ -84,10 +88,7 @@ async function refrescarAccessToken(): Promise<string | null> {
     body: JSON.stringify({ refresh }),
   });
 
-  if (!res.ok) {
-    await limpiarTokens();
-    return null;
-  }
+  if (!res.ok) return null;
 
   const data = await res.json();
   await setItem(KEY_ACCESS, data.access);
@@ -95,6 +96,17 @@ async function refrescarAccessToken(): Promise<string | null> {
     await setItem(KEY_REFRESH, data.refresh);
   }
   return data.access;
+}
+
+// Cierra la sesion y lleva al login sin mostrar alertas
+async function cerrarSesionPorExpiracion(): Promise<never> {
+  await limpiarTokens();
+  router.replace("/login");
+  throw new Error(SESION_EXPIRADA);
+}
+
+export function esSesionExpirada(error: unknown): boolean {
+  return error instanceof Error && error.message === SESION_EXPIRADA;
 }
 
 export async function apiFetch(ruta: string, opciones: RequestInit = {}): Promise<Response> {
@@ -119,13 +131,17 @@ export async function apiFetch(ruta: string, opciones: RequestInit = {}): Promis
     headers: construirHeaders(token),
   });
 
-  if (respuesta.status === 401 && token) {
-    const nuevoToken = await refrescarAccessToken();
-    if (nuevoToken) {
-      respuesta = await fetchConTimeout(`${API_BASE_URL}${ruta}`, {
-        ...opciones,
-        headers: construirHeaders(nuevoToken),
-      });
+  if (respuesta.status === 401) {
+    const nuevoToken = token ? await refrescarAccessToken() : null;
+    if (!nuevoToken) {
+      return cerrarSesionPorExpiracion();
+    }
+    respuesta = await fetchConTimeout(`${API_BASE_URL}${ruta}`, {
+      ...opciones,
+      headers: construirHeaders(nuevoToken),
+    });
+    if (respuesta.status === 401) {
+      return cerrarSesionPorExpiracion();
     }
   }
 

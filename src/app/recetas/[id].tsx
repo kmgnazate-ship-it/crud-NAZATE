@@ -1,4 +1,5 @@
-﻿import * as ImagePicker from "expo-image-picker";
+import { esSesionExpirada } from "../../core/api/apiClient";
+import * as ImagePicker from "expo-image-picker";
 import * as Location from "expo-location";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -69,6 +70,7 @@ export default function EditarRecetaScreen() {
       await notificarLocal("Receta actualizada", `"${nombre.trim()}" se actualizó correctamente.`);
       router.back();
     } catch (e: any) {
+      if (esSesionExpirada(e)) return;
       Alert.alert("Error", e.message ?? "No se pudo actualizar");
     } finally {
       setGuardando(false);
@@ -92,6 +94,7 @@ export default function EditarRecetaScreen() {
               await notificarLocal("Receta eliminada", `"${nombre.trim()}" fue borrada.`);
               router.replace("/");
             } catch (e: any) {
+              if (esSesionExpirada(e)) return;
               Alert.alert("Error", e.message ?? "No se pudo eliminar la receta");
             } finally {
               setGuardando(false);

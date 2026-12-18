@@ -1,4 +1,4 @@
-﻿import { Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import {
@@ -20,6 +20,7 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [verPassword, setVerPassword] = useState(false);
 
   const handleSubmit = async () => {
     if (!username.trim() || !password) {
@@ -40,7 +41,7 @@ export default function LoginScreen() {
       }
       router.replace("/");
     } catch (e: any) {
-      Alert.alert("Error de conexión o acceso", e.message ?? "No se pudo conectar con el servidor");
+      Alert.alert("No se pudo ingresar", e.message ?? "Int\u00e9ntalo de nuevo.");
     } finally {
       setCargando(false);
     }
@@ -78,6 +79,7 @@ export default function LoginScreen() {
               style={styles.input}
               placeholder="Ej. kevin"
               autoCapitalize="none"
+              autoCorrect={false}
               value={username}
               onChangeText={setUsername}
             />
@@ -106,15 +108,20 @@ export default function LoginScreen() {
             <TextInput
               style={styles.input}
               placeholder="Mínimo 8 caracteres"
-              secureTextEntry
+              secureTextEntry={!verPassword}
+              autoCapitalize="none"
+              autoCorrect={false}
               value={password}
               onChangeText={setPassword}
             />
+            <Pressable onPress={() => setVerPassword(!verPassword)} hitSlop={10}>
+              <Ionicons name={verPassword ? "eye-off-outline" : "eye-outline"} size={20} color="#52796F" />
+            </Pressable>
           </View>
 
           <Pressable style={styles.boton} onPress={handleSubmit} disabled={cargando}>
             {cargando ? (
-              <ActivityIndicator color="#FFF" />
+              <View style={{ alignItems: "center" }}><ActivityIndicator color="#FFF" /><Text style={{ color: "#FFF", fontSize: 12, marginTop: 4 }}>{"Conectando con el servidor\u2026"}</Text></View>
             ) : (
               <Text style={styles.botonTexto}>
                 {esRegistro ? "Registrarme e ingresar" : "Iniciar Sesión"}
